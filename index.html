@@ -120,9 +120,7 @@
 
 <main>
   <section class="card">
-    <h2>1. כניסה ובחירת מתאמן</h2>
-    <label for="code">קוד גישה</label>
-    <input id="code" type="password" autocomplete="off" placeholder="הקוד שקיבלת">
+    <h2>1. בחירת מתאמן</h2>
     <label for="trainee">קוד מתאמן (בלי שם, למשל T-001)</label>
     <input id="trainee" type="text" placeholder="T-001" autocomplete="off">
     <div class="note">כדי לשמור על פרטיות, משתמשים בקוד מתאמן בלבד ולא בשם או בתעודת זהות.</div>
@@ -176,25 +174,19 @@
     el.append(s);
   }
 
-  // Remember the access code only for this browser tab
+  // Remember the last trainee code for this browser tab
   try {
-    const saved = sessionStorage.getItem("ti_code");
-    if (saved) $("code").value = saved;
     const t = sessionStorage.getItem("ti_trainee");
     if (t) $("trainee").value = t;
   } catch (e) {}
 
   function base() {
-    const code = $("code").value.trim();
     const trainee = $("trainee").value.trim().toUpperCase();
-    if (!code) throw new Error("חסר קוד גישה");
     if (!/^[A-Z0-9-]{2,20}$/.test(trainee)) throw new Error("קוד מתאמן לא תקין. השתמש באותיות לועזיות, ספרות ומקף, למשל T-001");
     try {
-      sessionStorage.setItem("ti_code", code);
       sessionStorage.setItem("ti_trainee", trainee);
     } catch (e) {}
     const fd = new FormData();
-    fd.append("code", code);
     fd.append("trainee", trainee);
     return fd;
   }
@@ -203,7 +195,7 @@
     const res = await fetch(API + "/" + path, { method: "POST", body: fd });
     let data = {};
     try { data = await res.json(); } catch (e) {}
-    if (res.status === 403) throw new Error("קוד הגישה שגוי");
+    if (res.status === 403) throw new Error("קוד מתאמן לא תקין");
     if (!res.ok || data.ok === false) throw new Error(data.error || ("שגיאת שרת " + res.status));
     return data;
   }
