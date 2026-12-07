@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainee Insights – המלצות למתאמנים</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1d2330;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --accent: #1f6feb;
+    --accent-dark: #1858c2;
+    --ok: #157347;
+    --err: #b42318;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 18px 24px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  main {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 16px 48px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 0.88rem; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text], input[type=password], input[type=file] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+  button {
+    margin-top: 14px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .status { margin-top: 10px; font-size: 0.9rem; min-height: 1.2em; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  ul.docs { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.docs li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 12px;
+    font-size: 0.92rem;
+  }
+  ul.docs li span.date { color: var(--muted); white-space: nowrap; }
+  .result {
+    white-space: pre-wrap;
+    background: #fbfcfe;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    min-height: 80px;
+  }
+  .note { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid var(--line); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+    vertical-align: middle; margin-inline-start: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trainee Insights</h1>
+  <p>העלאת תוצאות בדיקות של מתאמנים (PDF) וקבלת המלצה בעברית על סמך כל ההיסטוריה שלהם. גרסת MVP.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. כניסה ובחירת מתאמן</h2>
+    <label for="code">קוד גישה</label>
+    <input id="code" type="password" autocomplete="off" placeholder="הקוד שקיבלת">
+    <label for="trainee">קוד מתאמן (בלי שם, למשל T-001)</label>
+    <input id="trainee" type="text" placeholder="T-001" autocomplete="off">
+    <div class="note">כדי לשמור על פרטיות, משתמשים בקוד מתאמן בלבד ולא בשם או בתעודת זהות.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. העלאת תוצאות בדיקה</h2>
+    <label for="title">תיאור הבדיקה</label>
+    <input id="title" type="text" placeholder="למשל: בדיקת כושר ינואר 2027">
+    <label for="file">קובץ PDF</label>
+    <input id="file" type="file" accept="application/pdf,.pdf">
+    <button id="uploadBtn">העלה לארכיון</button>
+    <div id="uploadStatus" class="status"></div>
+  </section>
+
+  <section class="card full">
+    <div class="row" style="justify-content: space-between;">
+      <h2 style="margin:0">3. היסטוריית בדיקות</h2>
+      <button id="listBtn" class="secondary" style="margin-top:0">טען היסטוריה</button>
+    </div>
+    <ul id="docs" class="docs"></ul>
+    <div id="listStatus" class="status"></div>
+  </section>
+
+  <section class="card full">
+    <h2>4. המלצה למתאמן</h2>
+    <button id="genBtn">Generate – צור המלצה</button>
+    <div id="genStatus" class="status"></div>
+    <div id="result" class="result">ההמלצה תופיע כאן.</div>
+    <div class="note">ההמלצה נכתבת על ידי מודל AI שרץ על השרת הפרטי, ועלולה לכלול טעויות. היא לא מחליפה ייעוץ רפואי. מאמן או איש מקצוע צריך לעבור עליה לפני שהיא נמסרת למתאמן.</div>
+  </section>
+</main>
+
+<script>
+  // Address of the n8n server. No secrets are stored in this file.
+  const API = "https://n8n.mydocsi.duckdns.org/webhook";
+
+  const $ = (id) => document.getElementById(id);
+
+  function setStatus(el, text, kind) {
+    el.textContent = text;
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function loading(el, text) {
+    el.className = "status";
+    el.innerHTML = "";
+    el.append(document.createTextNode(text));
+    const s = document.createElement("span");
+    s.className = "spinner";
+    el.append(s);
+  }
+
+  // Remember the access code only for this browser tab
+  try {
+    const saved = sessionStorage.getItem("ti_code");
+    if (saved) $("code").value = saved;
+    const t = sessionStorage.getItem("ti_trainee");
+    if (t) $("trainee").value = t;
+  } catch (e) {}
+
+  function base() {
+    const code = $("code").value.trim();
+    const trainee = $("trainee").value.trim().toUpperCase();
+    if (!code) throw new Error("חסר קוד גישה");
+    if (!/^[A-Z0-9-]{2,20}$/.test(trainee)) throw new Error("קוד מתאמן לא תקין. השתמש באותיות לועזיות, ספרות ומקף, למשל T-001");
+    try {
+      sessionStorage.setItem("ti_code", code);
+      sessionStorage.setItem("ti_trainee", trainee);
+    } catch (e) {}
+    const fd = new FormData();
+    fd.append("code", code);
+    fd.append("trainee", trainee);
+    return fd;
+  }
+
+  async function call(path, fd) {
+    const res = await fetch(API + "/" + path, { method: "POST", body: fd });
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (res.status === 403) throw new Error("קוד הגישה שגוי");
+    if (!res.ok || data.ok === false) throw new Error(data.error || ("שגיאת שרת " + res.status));
+    return data;
+  }
+
+  $("uploadBtn").addEventListener("click", async () => {
+    const st = $("uploadStatus");
+    try {
+      const fd = base();
+      const file = $("file").files[0];
+      if (!file) throw new Error("בחר קובץ PDF");
+      if (!/\.pdf$/i.test(file.name)) throw new Error("רק קובצי PDF");
+      fd.append("title", $("title").value.trim() || file.name);
+      fd.append("file", file, file.name);
+      $("uploadBtn").disabled = true;
+      loading(st, "מעלה... ");
+      await call("ti-upload", fd);
+      setStatus(st, "הקובץ נשלח לארכיון. עיבוד ה-OCR לוקח כדקה, ואז הוא יופיע בהיסטוריה.", "ok");
+      $("file").value = "";
+    } catch (e) {
+      setStatus(st, e.message, "err");
+    } finally {
+      $("uploadBtn").disabled = false;
+    }
+  });
+
+  $("listBtn").addEventListener("click", async () => {
+    const st = $("listStatus");
+    const ul = $("docs");
+    try {
+      const fd = base();
+      $("listBtn").disabled = true;
+      loading(st, "טוען... ");
+      const data = await call("ti-list", fd);
+      ul.innerHTML = "";
+      const docs = data.documents || [];
+      for (const d of docs) {
+        const li = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = d.title;
+        const date = document.createElement("span");
+        date.className = "date";
+        date.textContent = (d.added || d.created || "").slice(0, 10);
+        li.append(name, date);
+        ul.append(li);
+      }
+      setStatus(st, docs.length ? docs.length + " מסמכים" : "אין עדיין מסמכים למתאמן הזה", docs.length ? "ok" : "");
+    } catch (e) {
+      setStatus(st, e.message, "err");
+    } finally {
+      $("listBtn").disabled = false;
+    }
+  });
+
+  $("genBtn").addEventListener("click", async () => {
+    const st = $("genStatus");
+    try {
+      const fd = base();
+      $("genBtn").disabled = true;
+      $("result").textContent = "";
+      loading(st, "המודל קורא את כל הבדיקות וכותב המלצה. זה יכול לקחת 1–3 דקות... ");
+      const data = await call("ti-generate", fd);
+      $("result").textContent = data.text || "לא התקבלה המלצה.";
+      setStatus(st, data.docs ? "ההמלצה מבוססת על " + data.docs + " מסמכים" : "", "ok");
+    } catch (e) {
+      setStatus(st, e.message, "err");
+    } finally {
+      $("genBtn").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
