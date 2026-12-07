@@ -6,15 +6,17 @@
 <title>Trainee Insights – המלצות למתאמנים</title>
 <style>
   :root {
-    --bg: #f5f6f8;
-    --card: #ffffff;
-    --text: #1d2330;
-    --muted: #667085;
-    --line: #e4e7ec;
-    --accent: #1f6feb;
-    --accent-dark: #1858c2;
-    --ok: #157347;
-    --err: #b42318;
+    color-scheme: dark;
+    --bg: #0d1117;
+    --card: #161b22;
+    --field: #0d1117;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --line: #30363d;
+    --accent: #2f81f7;
+    --accent-dark: #1f6feb;
+    --ok: #3fb950;
+    --err: #f85149;
     --radius: 12px;
   }
   * { box-sizing: border-box; }
@@ -55,7 +57,14 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     font-size: 0.95rem;
-    background: #fff;
+    background: var(--field);
+    color: var(--text);
+  }
+  input::placeholder { color: #6e7681; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  input[type=file]::file-selector-button {
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 10px; margin-inline-end: 10px; cursor: pointer;
   }
   button {
     margin-top: 14px;
@@ -69,7 +78,8 @@
   }
   button:hover { background: var(--accent-dark); }
   button:disabled { opacity: 0.55; cursor: wait; }
-  button.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button.secondary:hover { background: rgba(47,129,247,0.12); }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .status { margin-top: 10px; font-size: 0.9rem; min-height: 1.2em; }
   .status.ok { color: var(--ok); }
@@ -84,7 +94,7 @@
   ul.docs li span.date { color: var(--muted); white-space: nowrap; }
   .result {
     white-space: pre-wrap;
-    background: #fbfcfe;
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 14px 16px;
